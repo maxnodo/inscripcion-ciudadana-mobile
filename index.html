@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&amp;family=Libre+Franklin:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0F2A54;font-family:'Public Sans',system-ui,sans-serif}
+a{color:#17356B}a:hover{color:#E8501E}
+input,select{font-family:'Public Sans',system-ui,sans-serif}
+input:focus,select:focus{outline:none;border-color:#17356B !important;box-shadow:0 0 0 3px rgba(23,53,107,.15)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{0%{opacity:0;transform:scale(.7)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+@keyframes lineGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}50%{box-shadow:0 0 0 6px rgba(37,211,102,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;justify-content:center;background:#0F2A54">
+<div style="width:100%;max-width:430px;min-height:100vh;background:#F4F6FA;display:flex;flex-direction:column;box-shadow:0 0 60px rgba(0,0,0,.35)">
+
+<!-- ============ 1 · BIENVENIDA ============ -->
+<sc-if value="{{ esBienvenida }}" hint-placeholder-val="{{ true }}">
+<div data-screen-label="Bienvenida" style="flex:1;display:flex;flex-direction:column;background:#17356B;position:relative;min-height:100vh">
+  <div style="position:relative;height:46vh;min-height:300px;flex:none">
+    <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="hero-comunidad" shape="rect" src="assets/hero-comunidad.png" placeholder="Foto de comunidad / movimiento" style="width:100%;height:100%" hint-size="100%,100%"></x-import>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,53,107,.15) 0%,rgba(23,53,107,.55) 62%,#17356B 100%);pointer-events:none"></div>
+  </div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px 40px;gap:0;margin-top:-52px;position:relative">
+    <div style="width:96px;height:96px;border-radius:50%;background:#fff;padding:5px;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:popIn .5s ease both">
+      <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="emblema-partido" shape="circle" src="assets/emblema-partido.png" placeholder="Emblema" style="width:86px;height:86px" hint-size="86px,86px"></x-import>
+    </div>
+    <div style="margin-top:16px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9DB4DE;animation:fadeUp .5s .1s ease both">{{ partido }}</div>
+    <h1 style="margin:10px 0 0;font-family:'Libre Franklin',sans-serif;font-weight:800;font-size:34px;line-height:1.12;color:#fff;text-wrap:balance;animation:fadeUp .5s .18s ease both">Únete a nuestro partido</h1>
+    <p style="margin:14px 0 0;font-size:16px;line-height:1.55;color:#C5D3EC;max-width:320px;text-wrap:pretty;animation:fadeUp .5s .26s ease both">Tu voz cuenta. Súmate al movimiento que construye el futuro de tu barrio, con tu gente y desde tu plaza.</p>
+    <div style="flex:1"></div>
+    <button onClick="{{ irAFormulario }}" style="width:100%;margin-top:28px;padding:18px;border:none;border-radius:12px;background:{{ acento }};color:#fff;font-family:'Public Sans',sans-serif;font-size:17px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:fadeUp .5s .34s ease both" style-hover="filter:brightness(1.08)" style-active="transform:scale(.98)">Comenzar inscripción</button>
+    <div style="margin-top:14px;font-size:12px;color:#7E96C4;animation:fadeUp .5s .4s ease both">Menos de 2 minutos · Tus datos están protegidos</div>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ 2 · FORMULARIO ============ -->
+<sc-if value="{{ esFormulario }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Formulario" style="flex:1;display:flex;flex-direction:column">
+  <div style="background:#17356B;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px">
+    <button onClick="{{ irABienvenida }}" style="width:36px;height:36px;border:none;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:rgba(255,255,255,.22)">←</button>
+    <div>
+      <div style="font-family:'Libre Franklin',sans-serif;font-weight:700;font-size:18px">Inscripción</div>
+      <div style="font-size:12px;color:#9DB4DE">Paso único · {{ partido }}</div>
+    </div>
+  </div>
+
+  <div style="flex:1;padding:22px 20px 32px;display:flex;flex-direction:column;gap:16px">
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label style="font-size:13px;font-weight:700;color:#334259">Nombre completo</label>
+      <input value="{{ f.nombre }}" onChange="{{ setNombre }}" placeholder="Ej.: Ana Martínez López" style="padding:14px;border:1.5px solid {{ bNombre }};border-radius:10px;font-size:15px;background:#fff;color:#1B2537;width:100%;box-sizing:border-box">
+      <sc-if value="{{ e.nombre }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#C62828;font-weight:600">{{ e.nombre }}</div></sc-if>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label style="font-size:13px;font-weight:700;color:#334259">Teléfono (WhatsApp)</label>
+      <div style="display:flex;gap:8px">
+        <select value="{{ f.codigo }}" onChange="{{ setCodigo }}" style="padding:14px 8px;border:1.5px solid #D3DAE6;border-radius:10px;font-size:15px;background:#fff;color:#1B2537;flex:none">
+          <option value="+34">🇪🇸 +34</option>
+          <option value="+52">🇲🇽 +52</option>
+          <option value="+54">🇦🇷 +54</option>
+          <option value="+57">🇨🇴 +57</option>
+          <option value="+56">🇨🇱 +56</option>
+          <option value="+1">🇺🇸 +1</option>
+        </select>
+        <div style="position:relative;flex:1;min-width:0">
+          <input value="{{ f.telefono }}" onChange="{{ setTelefono }}" placeholder="612 345 678" inputMode="tel" style="padding:14px 42px 14px 14px;border:1.5px solid {{ bTelefono }};border-radius:10px;font-size:15px;background:#fff;color:#1B2537;width:100%;box-sizing:border-box">
+          <sc-if value="{{ telValido }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:12px;top:calc(50% - 11px);width:22px;height:22px;border-radius:50%;background:#1B7A45;display:flex;align-items:center;justify-content:center;animation:popIn .3s ease both">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+      <sc-if value="{{ e.telefono }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#C62828;font-weight:600">{{ e.telefono }}</div></sc-if>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label style="font-size:13px;font-weight:700;color:#334259">Correo electrónico</label>
+      <input value="{{ f.email }}" onChange="{{ setEmail }}" placeholder="ana@correo.com" inputMode="email" style="padding:14px;border:1.5px solid {{ bEmail }};border-radius:10px;font-size:15px;background:#fff;color:#1B2537;width:100%;box-sizing:border-box">
+      <sc-if value="{{ e.email }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#C62828;font-weight:600">{{ e.email }}</div></sc-if>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label style="font-size:13px;font-weight:700;color:#334259">Código postal</label>
+      <div style="position:relative">
+        <input value="{{ f.cp }}" onChange="{{ setCp }}" placeholder="28001" inputMode="numeric" maxLength="{{ cpMax }}" style="padding:14px 46px 14px 14px;border:1.5px solid {{ bCp }};border-radius:10px;font-size:15px;background:#fff;color:#1B2537;width:100%;box-sizing:border-box;letter-spacing:.06em">
+        <div style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;color:#17356B;display:flex;align-items:center;justify-content:center">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#71809A">Con tu código postal te asignamos automáticamente tu grupo local.</div>
+      <sc-if value="{{ e.cp }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#C62828;font-weight:600">{{ e.cp }}</div></sc-if>
+    </div>
+
+    <!-- 3 · Asignación automática (micro-interacción en línea) -->
+    <sc-if value="{{ buscandoJefe }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;align-items:center;gap:12px;padding:16px;border-radius:12px;background:#E9EEF8;border:1.5px dashed #A9BCDE;animation:fadeUp .3s ease both">
+        <div style="width:20px;height:20px;border:2.5px solid #A9BCDE;border-top-color:#17356B;border-radius:50%;animation:spin .8s linear infinite;flex:none"></div>
+        <div style="font-size:13.5px;font-weight:600;color:#334259">Buscando tu grupo local…</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ jefe }}" hint-placeholder-val="{{ false }}">
+      <div style="padding:16px;border-radius:14px;background:#fff;border:1.5px solid #C9D6EC;box-shadow:0 4px 16px rgba(23,53,107,.10);animation:popIn .45s ease both">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="width:52px;height:52px;border-radius:50%;background:{{ jefe.color }};color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Libre Franklin',sans-serif;font-weight:800;font-size:19px;flex:none">{{ jefe.iniciales }}</div>
+          <div style="min-width:0">
+            <div style="font-size:16px;font-weight:800;color:#1B2537">{{ jefe.nombre }}</div>
+            <div style="font-size:13.5px;color:#4A5A75;display:flex;align-items:center;gap:5px;margin-top:2px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              {{ jefe.zona }}
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#E9F5EE;color:#1B7A45;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+          Asignación automática por área
+        </div>
+      </div>
+    </sc-if>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label style="font-size:13px;font-weight:700;color:#334259">Dirección</label>
+      <input value="{{ f.direccion }}" onChange="{{ setDireccion }}" placeholder="Calle, número, piso" style="padding:14px;border:1.5px solid {{ bDireccion }};border-radius:10px;font-size:15px;background:#fff;color:#1B2537;width:100%;box-sizing:border-box">
+      <sc-if value="{{ e.direccion }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#C62828;font-weight:600">{{ e.direccion }}</div></sc-if>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label style="font-size:13px;font-weight:700;color:#334259">Fecha de nacimiento</label>
+      <input type="date" value="{{ f.nacimiento }}" onChange="{{ setNacimiento }}" style="padding:13px 14px;border:1.5px solid {{ bNacimiento }};border-radius:10px;font-size:15px;background:#fff;color:#1B2537;width:100%;box-sizing:border-box">
+      <sc-if value="{{ e.nacimiento }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#C62828;font-weight:600">{{ e.nacimiento }}</div></sc-if>
+    </div>
+
+    <label style="display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:12px;background:{{ bgConsent }};border:1.5px solid {{ bConsent }};cursor:pointer">
+      <input type="checkbox" checked="{{ f.consent }}" onChange="{{ setConsent }}" style="width:20px;height:20px;margin:1px 0 0;accent-color:#17356B;flex:none"></input>
+      <span style="font-size:12.5px;line-height:1.5;color:#4A5A75">Al marcar esta casilla me afilio a {{ partido }} y <strong style="color:#1B2537">doy mi consentimiento para recibir comunicaciones y mensajes por WhatsApp</strong> sobre la actividad del partido. Puedo revocarlo en cualquier momento.</span>
+    </label>
+    <sc-if value="{{ e.consent }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#C62828;font-weight:600;margin-top:-10px">{{ e.consent }}</div></sc-if>
+
+    <button onClick="{{ enviar }}" style="width:100%;padding:18px;border:none;border-radius:12px;background:{{ acento }};color:#fff;font-family:'Public Sans',sans-serif;font-size:17px;font-weight:800;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 18px rgba(232,80,30,.35);margin-top:4px" style-hover="filter:brightness(1.08)" style-active="transform:scale(.98)">ENVIAR</button>
+  </div>
+</div>
+</sc-if>
+
+<!-- ============ 4/5 · ÉXITO ============ -->
+<sc-if value="{{ esExito }}" hint-placeholder-val="{{ false }}">
+<div data-screen-label="Cierre de afiliación" style="flex:1;display:flex;flex-direction:column">
+  <div style="background:#17356B;color:#fff;padding:36px 24px 30px;text-align:center">
+    <div style="width:68px;height:68px;border-radius:50%;background:#25D366;margin:0 auto;display:flex;align-items:center;justify-content:center;animation:popIn .5s ease both;box-shadow:0 8px 24px rgba(37,211,102,.35)">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+    </div>
+    <h2 style="margin:18px 0 0;font-family:'Libre Franklin',sans-serif;font-weight:800;font-size:26px;line-height:1.15;text-wrap:balance;animation:fadeUp .5s .12s ease both">¡Ya formas parte de {{ partido }}, {{ nombrePila }}!</h2>
+    <p style="margin:10px auto 0;font-size:14.5px;line-height:1.5;color:#C5D3EC;max-width:300px;text-wrap:pretty;animation:fadeUp .5s .2s ease both">Tu afiliación ha quedado registrada. Bienvenido/a a casa.</p>
+  </div>
+
+  <div style="flex:1;padding:26px 22px 30px;display:flex;flex-direction:column;gap:18px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#71809A;animation:fadeUp .5s .3s ease both">Tu referente</div>
+
+    <div style="padding:16px;border-radius:14px;background:#fff;border:1.5px solid #C9D6EC;box-shadow:0 4px 16px rgba(23,53,107,.10);animation:popIn .45s .4s ease both">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div style="width:52px;height:52px;border-radius:50%;background:{{ jefeColor }};color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Libre Franklin',sans-serif;font-weight:800;font-size:19px;flex:none">{{ jefeIniciales }}</div>
+        <div style="min-width:0">
+          <div style="font-size:16px;font-weight:800;color:#1B2537">{{ jefeNombre }}</div>
+          <div style="font-size:13.5px;color:#4A5A75;display:flex;align-items:center;gap:5px;margin-top:2px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            {{ jefeZona }}
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:13.5px;line-height:1.5;color:#4A5A75;text-wrap:pretty">Tu referente en {{ jefeZona }} es {{ jefeNombre }}.</div>
+      <div style="margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#E9F5EE;color:#1B7A45;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+        Asignación automática por área
+      </div>
+    </div>
+
+    <div style="padding:18px;border-radius:14px;background:#E9EEF8;animation:fadeUp .5s .55s ease both">
+      <div style="font-family:'Libre Franklin',sans-serif;font-weight:800;font-size:17px;color:#17356B;text-wrap:balance">Tu voz cuenta desde hoy.</div>
+      <div style="font-size:13.5px;line-height:1.55;color:#4A5A75;margin-top:6px;text-wrap:pretty">Juntos construimos comunidad: en tu barrio, con tu gente y desde tu plaza.</div>
+    </div>
+
+    <div style="flex:1"></div>
+
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;background:#E9F5EE;color:#1B7A45;font-size:14px;font-weight:800;animation:fadeUp .5s .7s ease both">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+      Inscripción confirmada
+    </div>
+    <div style="text-align:center;font-size:11.5px;color:#9AA8BF">Prototipo · el envío se conectará a un webhook en producción</div>
+  </div>
+</div>
+</sc-if>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:430,&quot;height&quot;:932},&quot;nombrePartido&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;Movimiento Avanza&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Marca&quot;},&quot;colorAcento&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#0E8A5F&quot;,&quot;options&quot;:[&quot;#E8501E&quot;,&quot;#C62828&quot;,&quot;#0E8A5F&quot;,&quot;#F2B705&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Marca&quot;}}">
+class Component extends DCLogic {
+  state = {
+    screen: 'bienvenida',
+    f: { nombre: '', codigo: '+34', telefono: '', email: '', cp: '', direccion: '', nacimiento: '', consent: false },
+    e: {},
+    jefe: null,
+    buscandoJefe: false,
+  };
+
+  // ---- Mapeo dummy CP -> jefe de grupo (en prod: tabla real vía API) ----
+  static JEFES = {
+    '28': { nombre: 'María González', zona: 'Madrid Centro', iniciales: 'MG', color: '#17356B' },
+    '08': { nombre: 'Jordi Ferrer', zona: 'Barcelona – Eixample', iniciales: 'JF', color: '#1B7A45' },
+    '41': { nombre: 'Carmen Ruiz', zona: 'Sevilla – Triana', iniciales: 'CR', color: '#8A4B0F' },
+    '46': { nombre: 'Vicent Soler', zona: 'València – Russafa', iniciales: 'VS', color: '#5B2E91' },
+    '48': { nombre: 'Ane Etxebarria', zona: 'Bilbao – Abando', iniciales: 'AE', color: '#0E6E8A' },
+  };
+  static JEFE_DEFAULT = { nombre: 'Lucía Herrero', zona: 'Coordinación general', iniciales: 'LH', color: '#44546E' };
+
+  // ---- Validación real de teléfono móvil por país (formato + prefijo) ----
+  static REGLAS_TEL = {
+    '+34': { len: 9,  regex: /^[67]\d{8}$/,  prefijo: /^[67]/,   hint: 'debe empezar por 6 o 7' },
+    '+52': { len: 10, regex: /^[1-9]\d{9}$/, prefijo: /^[1-9]/,  hint: 'no puede empezar por 0' },
+    '+54': { len: 10, regex: /^[1-9]\d{9}$/, prefijo: /^[1-9]/,  hint: 'sin el 0 ni el 15 inicial' },
+    '+57': { len: 10, regex: /^3\d{9}$/,     prefijo: /^3/,      hint: 'debe empezar por 3' },
+    '+56': { len: 9,  regex: /^9\d{8}$/,     prefijo: /^9/,      hint: 'debe empezar por 9' },
+    '+1':  { len: 10, regex: /^[2-9]\d{2}[2-9]\d{6}$/, prefijo: /^[2-9]/, hint: 'no puede empezar por 0 ni 1' },
+  };
+
+  static validarTelefono(codigo, telefono) {
+    const regla = Component.REGLAS_TEL[codigo];
+    const digitos = telefono.replace(/\D/g, '');
+    if (!digitos) return 'Introduce tu número de móvil.';
+    if (digitos.length !== regla.len) return `Para ${codigo} el móvil tiene ${regla.len} dígitos (llevas ${digitos.length}).`;
+    if (!regla.regex.test(digitos)) return `Ese número no es un móvil válido para ${codigo}: ${regla.hint}.`;
+    return null;
+  }
+
+  onTelefonoChange(raw) {
+    // solo dígitos y espacios, cap a la longitud del país
+    const codigo = this.state.f.codigo;
+    const regla = Component.REGLAS_TEL[codigo];
+    let limpio = raw.replace(/[^\d\s]/g, '');
+    const digitos = limpio.replace(/\D/g, '').slice(0, regla.len);
+    // reformatea en grupos de 3
+    limpio = digitos.replace(/(\d{3})(?=\d)/g, '$1 ');
+    // validación EN TIEMPO REAL, dígito a dígito
+    let err;
+    if (!digitos) err = undefined;
+    else if (!regla.prefijo.test(digitos)) err = `Número no válido para ${codigo}: ${regla.hint}.`;
+    else if (digitos.length === regla.len && !regla.regex.test(digitos)) err = `Ese número no es un móvil válido para ${codigo}.`;
+    else err = undefined;
+    this.setState(s => ({ f: { ...s.f, telefono: limpio }, e: { ...s.e, telefono: err } }));
+  }
+
+  setField(k, v) {
+    this.setState(s => ({ f: { ...s.f, [k]: v }, e: { ...s.e, [k]: undefined } }));
+  }
+
+  onCpChange(raw) {
+    const cp = raw.replace(/\D/g, '').slice(0, 5);
+    this.setField('cp', cp);
+    clearTimeout(this._cpTimer);
+    if (cp.length === 5) {
+      this.setState({ buscandoJefe: true, jefe: null });
+      this._cpTimer = setTimeout(() => {
+        const jefe = Component.JEFES[cp.slice(0, 2)] || Component.JEFE_DEFAULT;
+        this.setState({ buscandoJefe: false, jefe });
+      }, 900);
+    } else {
+      this.setState({ buscandoJefe: false, jefe: null });
+    }
+  }
+
+  validar() {
+    const { f } = this.state;
+    const e = {};
+    if (!f.nombre.trim() || f.nombre.trim().split(/\s+/).length < 2) e.nombre = 'Introduce tu nombre y apellidos.';
+    const errTel = Component.validarTelefono(f.codigo, f.telefono);
+    if (errTel) e.telefono = errTel;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) e.email = 'Introduce un correo válido.';
+    if (f.cp.length !== 5) e.cp = 'El código postal debe tener 5 dígitos.';
+    if (!f.direccion.trim()) e.direccion = 'Introduce tu dirección.';
+    if (!f.nacimiento) e.nacimiento = 'Selecciona tu fecha de nacimiento.';
+    if (!f.consent) e.consent = 'Necesitamos tu consentimiento para continuar.';
+    return e;
+  }
+
+  // Payload mínimo para n8n (Webhook → CP→referente → sendText Evolution).
+  // El backend resuelve el referente y arma la plantilla; el front solo manda datos crudos.
+  buildPayload() {
+    const { f } = this.state;
+    // telefono_jid: dígitos pelados de codigo+telefono, sin '+' ni espacios.
+    // Caso especial +54 (Argentina): se inserta un 9 tras el código de país.
+    const cc = f.codigo.replace(/\D/g, '');
+    const num = f.telefono.replace(/\D/g, '');
+    const telefono_jid = f.codigo === '+54' ? `549${num}` : `${cc}${num}`;
+    return {
+      evento: 'inscripcion_ciudadana',
+      nombre: f.nombre.trim(),
+      telefono_jid,
+      codigo_postal: f.cp,
+    };
+  }
+
+  enviar() {
+    const e = this.validar();
+    if (Object.keys(e).length) { this.setState({ e }); return; }
+    if (!this.state.jefe) {
+      const jefe = Component.JEFES[this.state.f.cp.slice(0, 2)] || Component.JEFE_DEFAULT;
+      this.setState({ jefe });
+    }
+    const payload = this.buildPayload();
+    console.log('[webhook → orquestador WhatsApp]', JSON.stringify(payload, null, 2));
+    // Prod: fetch(WEBHOOK_URL, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) })
+    this.setState({ screen: 'exito' });
+    window.scrollTo(0, 0);
+  }
+
+  renderVals() {
+    const { screen, f, e, jefe, buscandoJefe } = this.state;
+    const partido = this.props.nombrePartido ?? 'Movimiento Avanza';
+    const acento = this.props.colorAcento ?? '#E8501E';
+    const b = k => (e[k] ? '#C62828' : '#D3DAE6');
+    const nombrePila = (f.nombre.trim().split(/\s+/)[0]) || 'compañera/o';
+    const jefeAsignado = jefe || Component.JEFE_DEFAULT;
+
+    return {
+      partido,
+      acento,
+      esBienvenida: screen === 'bienvenida',
+      esFormulario: screen === 'formulario',
+      esExito: screen === 'exito',
+      irAFormulario: () => { this.setState({ screen: 'formulario' }); window.scrollTo(0, 0); },
+      irABienvenida: () => { this.setState({ screen: 'bienvenida' }); window.scrollTo(0, 0); },
+      f, e,
+      cpMax: 5,
+      jefe, buscandoJefe,
+      telValido: !!f.telefono && !Component.validarTelefono(f.codigo, f.telefono),
+      bNombre: b('nombre'), bTelefono: b('telefono'), bEmail: b('email'), bCp: b('cp'),
+      bDireccion: b('direccion'), bNacimiento: b('nacimiento'),
+      bConsent: e.consent ? '#C62828' : '#D3DAE6',
+      bgConsent: e.consent ? '#FBEDEB' : '#fff',
+      setNombre: ev => this.setField('nombre', ev.target.value),
+      setCodigo: ev => { this.setField('codigo', ev.target.value); setTimeout(() => this.onTelefonoChange(this.state.f.telefono), 0); },
+      setTelefono: ev => this.onTelefonoChange(ev.target.value),
+      setEmail: ev => this.setField('email', ev.target.value),
+      setCp: ev => this.onCpChange(ev.target.value),
+      setDireccion: ev => this.setField('direccion', ev.target.value),
+      setNacimiento: ev => this.setField('nacimiento', ev.target.value),
+      setConsent: ev => this.setField('consent', ev.target.checked),
+      enviar: () => this.enviar(),
+      nombrePila,
+      jefeNombre: jefeAsignado.nombre,
+      jefeZona: jefeAsignado.zona,
+      jefeIniciales: jefeAsignado.iniciales,
+      jefeColor: jefeAsignado.color,
+    };
+  }
+}
+</script>
+</body>
+</html>
